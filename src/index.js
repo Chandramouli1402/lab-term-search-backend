@@ -1,7 +1,6 @@
 // backend/src/index.js
 require('dotenv').config();
-const FRONTEND_URL = process.env.FRONTEND_URL || '*';
-app.use(cors({ origin: FRONTEND_URL }));
+
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -11,9 +10,12 @@ const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 
 const app = express();
-app.use(helmet()); // security headers
-app.use(cors({ origin: "http://localhost:5173" }));
 
+const FRONTEND_URL = process.env.FRONTEND_URL || '*';
+
+// Middlewares
+app.use(helmet()); // security headers
+app.use(cors({ origin: FRONTEND_URL })); // allow frontend
 app.use(express.json());
 
 const PORT = process.env.PORT || 4000;
@@ -39,7 +41,7 @@ const fuseOptions = {
   ],
   includeScore: true,
   includeMatches: true,
-  threshold: 0.45, // lower = stricter matches
+  threshold: 0.45,
   ignoreLocation: true
 };
 
@@ -72,7 +74,7 @@ app.get('/search', requireApiKey, (req, res) => {
   const results = fuseResults.map(r => {
     const item = r.item;
     const fuseScore = (typeof r.score === 'number') ? r.score : 1;
-    const confidence = Math.max(0, 1 - fuseScore); // invert score
+    const confidence = Math.max(0, 1 - fuseScore);
     return {
       loinc: item.loinc_num,
       component: item.component,
